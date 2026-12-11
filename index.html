@@ -1,0 +1,1330 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arzoo Wafa Industry — Studio Catalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#09090b',
+            surface: '#111114',
+            line: '#27272a'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #09090b;
+      color: #ffffff;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#09090b] text-white min-h-screen antialiased selection:bg-white selection:text-[#09090b]">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#09090b]/95 backdrop-blur border-b border-[#27272a]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-md bg-white text-[#09090b] font-bold text-xs tracking-wider flex items-center justify-center shrink-0">
+          AW
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-semibold tracking-tight truncate">Arzoo Wafa Industry</div>
+          <div class="text-[11px] text-zinc-400 truncate">Karachi Trade • Cash on Delivery</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          id="openPhotoManagerBtn"
+          type="button"
+          class="px-3 py-2 rounded-md border border-[#27272a] bg-[#111114] hover:border-zinc-500 text-xs font-medium text-zinc-200 transition cursor-pointer"
+        >
+          Photo Manager
+        </button>
+
+        <button
+          id="openBagBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-md bg-white text-[#09090b] hover:bg-zinc-200 text-xs font-semibold flex items-center gap-2 transition cursor-pointer"
+        >
+          <span>Bag</span>
+          <span id="bagBadge" class="px-1.5 py-0.5 rounded bg-[#09090b] text-white text-[11px] font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Hero Banner -->
+    <section class="rounded-xl border border-[#27272a] bg-[#111114] p-6 sm:p-8 mb-8">
+      <div class="inline-block px-3 py-1 rounded-full border border-[#27272a] bg-[#09090b] text-[11px] text-zinc-300 mb-4">
+        Matte Black Studio Edition • Free Delivery Over Rs. 2,000 • Direct WhatsApp Ordering
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-3">
+        Arzoo Wafa Industry
+      </h1>
+      <p class="text-sm text-zinc-400 max-w-2xl leading-relaxed">
+        Dedicated to Arzoo Wafa. A clean single-item catalog with zero duplicates or sub-variations across hair grooming, blades &amp; trimmers, vehicles &amp; machinery, kitchen &amp; dining, home &amp; living, electronics &amp; audio, power &amp; lighting, fashion &amp; footwear, bags &amp; accessories, and tools &amp; workshop.
+      </p>
+    </section>
+
+    <!-- Search & Department Filter -->
+    <section class="mb-8 space-y-4">
+      <div class="relative">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search distinct items (Hair Machine, Blade, Car, Kettle, Lamp...)"
+          class="w-full h-11 px-4 rounded-lg bg-[#111114] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+        />
+      </div>
+
+      <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Product Grid -->
+    <section id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden rounded-xl border border-[#27272a] bg-[#111114] p-12 text-center mt-6">
+      <p class="text-sm text-zinc-400 mb-4">No matching item found for your filter.</p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="px-4 py-2 rounded-md bg-white text-[#09090b] text-xs font-semibold cursor-pointer"
+      >
+        Show All Items
+      </button>
+    </div>
+  </main>
+
+  <!-- Shopping Bag Drawer -->
+  <div id="bagBackdrop" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
+  <aside
+    id="bagDrawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-[#09090b] border-l border-[#27272a] z-50 hidden flex-col"
+  >
+    <div class="p-5 border-b border-[#27272a] flex items-center justify-between">
+      <h2 class="text-base font-semibold">Shopping Bag</h2>
+      <button
+        id="closeBagBtn"
+        type="button"
+        class="px-2.5 py-1 rounded border border-[#27272a] text-xs text-zinc-300 hover:text-white cursor-pointer"
+      >
+        Close
+      </button>
+    </div>
+
+    <div id="bagItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div class="p-5 border-t border-[#27272a] bg-[#111114] space-y-4">
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between text-zinc-400">
+          <span>Subtotal</span>
+          <span id="bagSubtotal" class="text-white font-medium">Rs. 0</span>
+        </div>
+        <div class="flex justify-between text-zinc-400">
+          <span>Delivery (Free over Rs. 2,000)</span>
+          <span id="bagDelivery" class="text-white font-medium">Rs. 200</span>
+        </div>
+        <div class="flex justify-between text-sm font-semibold pt-2 border-t border-[#27272a]">
+          <span>Total</span>
+          <span id="bagTotal">Rs. 200</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <input
+          id="customerName"
+          type="text"
+          placeholder="Your Name"
+          class="w-full h-9 px-3 rounded bg-[#09090b] border border-[#27272a] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+        />
+        <input
+          id="customerPhone"
+          type="tel"
+          placeholder="Your Phone Number"
+          class="w-full h-9 px-3 rounded bg-[#09090b] border border-[#27272a] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+        />
+        <input
+          id="customerAddress"
+          type="text"
+          placeholder="Delivery Address in Pakistan"
+          class="w-full h-9 px-3 rounded bg-[#09090b] border border-[#27272a] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+        />
+      </div>
+
+      <button
+        id="whatsappOrderBtn"
+        type="button"
+        class="w-full py-3 rounded-lg bg-white text-[#09090b] hover:bg-zinc-200 text-xs font-bold tracking-wide transition cursor-pointer"
+      >
+        Order via WhatsApp (0346-1288548)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Photo Manager Modal -->
+  <div id="photoModalBackdrop" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-xl border border-[#27272a] bg-[#09090b] overflow-hidden">
+      <div class="p-5 border-b border-[#27272a] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold">Studio Photo Manager</h3>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Upload an image file or paste an image URL for any item.</p>
+        </div>
+        <button
+          id="closePhotoModalBtn"
+          type="button"
+          class="px-2.5 py-1 rounded border border-[#27272a] text-xs text-zinc-300 hover:text-white cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Select Item</label>
+          <select
+            id="photoItemSelect"
+            class="w-full h-10 px-3 rounded-lg bg-[#111114] border border-[#27272a] text-xs text-white focus:outline-none focus:border-zinc-400"
+          ></select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Upload Image File (1:1 Recommended)</label>
+          <input
+            id="photoFileInput"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-white file:text-[#09090b] hover:file:bg-zinc-200 cursor-pointer"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Or Paste Image URL</label>
+          <input
+            id="photoUrlInput"
+            type="url"
+            placeholder="https://example.com/product.jpg"
+            class="w-full h-10 px-3 rounded-lg bg-[#111114] border border-[#27272a] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"
+          />
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button
+            id="resetItemPhotoBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-[#27272a] bg-[#111114] hover:border-zinc-500 text-xs text-zinc-300 cursor-pointer"
+          >
+            Reset to Studio Render
+          </button>
+          <button
+            id="saveItemPhotoBtn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-white text-[#09090b] hover:bg-zinc-200 text-xs font-semibold cursor-pointer"
+          >
+            Save Photo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      "All",
+      "Hair Grooming",
+      "Blades & Trimmers",
+      "Vehicles & Machinery",
+      "Kitchen & Dining",
+      "Home & Living",
+      "Electronics & Audio",
+      "Power & Lighting",
+      "Fashion & Footwear",
+      "Bags & Accessories",
+      "Tools & Workshop"
+    ];
+
+    const CATALOG = [
+      { id: "hg-01", name: "Hair Machine", category: "Hair Grooming", price: 2450, shape: "trimmer" },
+      { id: "hg-02", name: "Hair Dryer", category: "Hair Grooming", price: 2200, shape: "dryer" },
+      { id: "hg-03", name: "Hair Straightener", category: "Hair Grooming", price: 1950, shape: "bar" },
+      { id: "hg-04", name: "Hair Curler", category: "Hair Grooming", price: 1850, shape: "cylinder" },
+      { id: "hg-05", name: "Grooming Kit", category: "Hair Grooming", price: 2650, shape: "case" },
+      { id: "hg-06", name: "Barber Cape", category: "Hair Grooming", price: 850, shape: "fabric" },
+
+      { id: "bt-01", name: "Hair Blade", category: "Blades & Trimmers", price: 950, shape: "blade" },
+      { id: "bt-02", name: "Beard Trimmer", category: "Blades & Trimmers", price: 1750, shape: "trimmer" },
+      { id: "bt-03", name: "Precision Shaver", category: "Blades & Trimmers", price: 2100, shape: "shaver" },
+      { id: "bt-04", name: "Nose Trimmer", category: "Blades & Trimmers", price: 900, shape: "cylinder" },
+      { id: "bt-05", name: "Clipper Guard Set", category: "Blades & Trimmers", price: 750, shape: "case" },
+      { id: "bt-06", name: "Barber Scissors", category: "Blades & Trimmers", price: 1150, shape: "shears" },
+
+      { id: "vm-01", name: "Car", category: "Vehicles & Machinery", price: 1850000, shape: "car" },
+      { id: "vm-02", name: "Motorcycle", category: "Vehicles & Machinery", price: 165000, shape: "bike" },
+      { id: "vm-03", name: "Machine", category: "Vehicles & Machinery", price: 48000, shape: "machine" },
+      { id: "vm-04", name: "Water Pump", category: "Vehicles & Machinery", price: 14500, shape: "pump" },
+      { id: "vm-05", name: "Air Compressor", category: "Vehicles & Machinery", price: 28500, shape: "tank" },
+      { id: "vm-06", name: "Tire Inflator", category: "Vehicles & Machinery", price: 3200, shape: "pump" },
+
+      { id: "kd-01", name: "Electric Kettle", category: "Kitchen & Dining", price: 2350, shape: "kettle" },
+      { id: "kd-02", name: "Coffee Maker", category: "Kitchen & Dining", price: 5400, shape: "machine" },
+      { id: "kd-03", name: "Table Blender", category: "Kitchen & Dining", price: 4600, shape: "blender" },
+      { id: "kd-04", name: "Hand Mixer", category: "Kitchen & Dining", price: 2400, shape: "mixer" },
+      { id: "kd-05", name: "Non-Stick Pan", category: "Kitchen & Dining", price: 2150, shape: "pan" },
+      { id: "kd-06", name: "Vacuum Flask", category: "Kitchen & Dining", price: 1650, shape: "flask" },
+
+      { id: "hl-01", name: "Table Lamp", category: "Home & Living", price: 1800, shape: "lamp" },
+      { id: "hl-02", name: "Wall Clock", category: "Home & Living", price: 1550, shape: "clock" },
+      { id: "hl-03", name: "Desk Fan", category: "Home & Living", price: 3600, shape: "fan" },
+      { id: "hl-04", name: "Steam Iron", category: "Home & Living", price: 2950, shape: "iron" },
+      { id: "hl-05", name: "Aroma Diffuser", category: "Home & Living", price: 1900, shape: "cylinder" },
+      { id: "hl-06", name: "Storage Organizer", category: "Home & Living", price: 1350, shape: "case" },
+
+      { id: "ea-01", name: "Wireless Earbuds", category: "Electronics & Audio", price: 2750, shape: "earbuds" },
+      { id: "ea-02", name: "Studio Headphones", category: "Electronics & Audio", price: 4200, shape: "headphones" },
+      { id: "ea-03", name: "Portable Speaker", category: "Electronics & Audio", price: 3400, shape: "speaker" },
+      { id: "ea-04", name: "Smart Watch", category: "Electronics & Audio", price: 3850, shape: "watch" },
+      { id: "ea-05", name: "Mechanical Keyboard", category: "Electronics & Audio", price: 4900, shape: "keyboard" },
+      { id: "ea-06", name: "Wireless Mouse", category: "Electronics & Audio", price: 1450, shape: "mouse" },
+
+      { id: "pl-01", name: "Power Bank", category: "Power & Lighting", price: 3100, shape: "slab" },
+      { id: "pl-02", name: "Fast Charger", category: "Power & Lighting", price: 1600, shape: "adapter" },
+      { id: "pl-03", name: "LED Flashlight", category: "Power & Lighting", price: 1250, shape: "flashlight" },
+      { id: "pl-04", name: "Rechargeable Bulb", category: "Power & Lighting", price: 950, shape: "bulb" },
+      { id: "pl-05", name: "Surge Extension", category: "Power & Lighting", price: 1850, shape: "strip" },
+      { id: "pl-06", name: "Solar Lantern", category: "Power & Lighting", price: 2250, shape: "lantern" },
+
+      { id: "ff-01", name: "Running Shoes", category: "Fashion & Footwear", price: 3500, shape: "shoe" },
+      { id: "ff-02", name: "Leather Loafers", category: "Fashion & Footwear", price: 3900, shape: "shoe" },
+      { id: "ff-03", name: "Minimalist Cap", category: "Fashion & Footwear", price: 950, shape: "cap" },
+      { id: "ff-04", name: "Leather Belt", category: "Fashion & Footwear", price: 1300, shape: "belt" },
+      { id: "ff-05", name: "Polarized Sunglasses", category: "Fashion & Footwear", price: 1500, shape: "glasses" },
+      { id: "ff-06", name: "Analog Watch", category: "Fashion & Footwear", price: 2800, shape: "watch" },
+
+      { id: "ba-01", name: "Laptop Backpack", category: "Bags & Accessories", price: 3250, shape: "backpack" },
+      { id: "ba-02", name: "Crossbody Sling", category: "Bags & Accessories", price: 1750, shape: "sling" },
+      { id: "ba-03", name: "Bifold Wallet", category: "Bags & Accessories", price: 1200, shape: "wallet" },
+      { id: "ba-04", name: "Travel Duffel", category: "Bags & Accessories", price: 3750, shape: "duffel" },
+
+      { id: "tw-01", name: "Cordless Drill", category: "Tools & Workshop", price: 6500, shape: "drill" },
+      { id: "tw-02", name: "Precision Screwdriver Set", category: "Tools & Workshop", price: 1450, shape: "case" },
+      { id: "tw-03", name: "Digital Multimeter", category: "Tools & Workshop", price: 2300, shape: "meter" },
+      { id: "tw-04", name: "Soldering Iron", category: "Tools & Workshop", price: 1650, shape: "iron" }
+    ];
+
+    const STORAGE_PHOTOS_KEY = "awi_custom_photos_v1";
+    const STORAGE_BAG_KEY = "awi_bag_items_v1";
+    const WHATSAPP_NUMBER = "923461288548";
+
+    let activeCategory = "All";
+    let searchQuery = "";
+    let customPhotos = loadJson(STORAGE_PHOTOS_KEY, {});
+    let bag = loadJson(STORAGE_BAG_KEY, []);
+
+    const studioImageCache = new Map();
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function formatRs(amount) {
+      return "Rs. " + Number(amount || 0).toLocaleString("en-PK");
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function renderStudioProductCanvas(item) {
+      if (studioImageCache.has(item.id)) {
+        return studioImageCache.get(item.id);
+      }
+
+      const size = 600;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Matte black dark-studio backdrop (#09090b) with subtle radial studio falloff
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, 0, size, size);
+
+      const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.44, 30, size * 0.5, size * 0.5, size * 0.62);
+      bgGrad.addColorStop(0, "#1c1c21");
+      bgGrad.addColorStop(0.55, "#111114");
+      bgGrad.addColorStop(1, "#09090b");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle rim light highlight on top-left
+      const rimGrad = ctx.createLinearGradient(90, 80, 510, 520);
+      rimGrad.addColorStop(0, "rgba(255,255,255,0.08)");
+      rimGrad.addColorStop(0.5, "rgba(255,255,255,0.01)");
+      rimGrad.addColorStop(1, "rgba(0,0,0,0.4)");
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(0, 0, size, siz saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function formatRs(amount) {
+      return "Rs. " + Number(amount || 0).toLocaleString("en-PK");
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function renderStudioProductCanvas(item) {
+      if (studioImageCache.has(item.id)) {
+        return studioImageCache.get(item.id);
+      }
+
+      const size = 600;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Matte black dark-studio backdrop (#09090b) with subtle radial studio falloff
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, 0, size, size);
+
+      const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.44, 30, size * 0.5, size * 0.5, size * 0.62);
+      bgGrad.addColorStop(0, "#1c1c21");
+      bgGrad.addColorStop(0.55, "#111114");
+      bgGrad.addColorStop(1, "#09090b");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle rim light highlight on top-left
+      const rimGrad = ctx.createLinearGradient(90, 80, 510, 520);
+      rimGrad.addColorStop(0, "rgba(255,255,255,0.08)");
+      rimGrad.addColorStop(0.5, "rgba(255,255,255,0.01)");
+      rimGrad.addColorStop(1, "rgba(0,0,0,0.4)");
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Grounded shadow beneath product
+      ctx.save();
+      const shadowGrad = ctx.createRadialGradient(300, 468, 12, 300, 468, 165);
+      shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.92)");
+      shadowGrad.addColorStop(0.6, "rgba(0, 0, 0, 0.45)");
+      shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(300, 472, 168, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const seed = hashString(item.id);
+      const metallicLight = seed % 2 === 0 ? "#d4d4d8" : "#a1a1aa";
+      const metallicMid = "#3f3f46";
+      const metallicDark = "#18181b";
+
+      const bodyGrad = ctx.createLinearGradient(200, 140, 400, 450);
+      bodyGrad.addColorStop(0, metallicLight);
+      bodyGrad.addColorStop(0.28, "#71717a");
+      bodyGrad.addColorStop(0.65, metallicMid);
+      bodyGrad.addColorStop(1, metallicDark);
+
+      const accentGrad = ctx.createLinearGradient(220, 150, 380, 430);
+      accentGrad.addColorStop(0, "#ffffff");
+      accentGrad.addColorStop(0.2, "#a1a1aa");
+      accentGrad.addColorStop(1, "#27272a");
+
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      switch (item.shape) {
+        case "trimmer": {
+          // Precision head
+          ctx.fillStyle = accentGrad;
+          ctx.beginPath();
+          ctx.roundRect(245, 130, 110, 48, 10);
+          ctx.fill();
+          // Teeth
+          ctx.fillStyle = "#09090b";
+          for (let x = 254; x <= 340; x += 12) {
+            ctx.fillRect(x, 130, 5, 22);
+          }
+          // Body
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(236, 178, 128, 276, [18, 18, 44, 44]);
+          ctx.fill();
+          // Inset panel & power switch
+          ctx.fillStyle = "#121215";
+          ctx.beginPath();
+          ctx.roundRect(264, 214, 72, 145, 14);
+          ctx.fill();
+          ctx.fillStyle = "#e4e4e7";
+          ctx.beginPath();
+          ctx.roundRect(286, 248, 28, 42, 7);
+          ctx.fill();
+          break;
+        }
+        case "dryer": {
+          // Barrel
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(185, 175, 235, 118, 26);
+          ctx.fill();
+          // Nozzle ring
+          ctx.fillStyle = "#27272a";
+          ctx.fillRect(172, 186, 16, 96);
+          // Handle
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(332, 275, 62, 175, 22);
+          ctx.fill();
+          // Specular highlight
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(205, 192);
+          ctx.lineTo(395, 192);
+          ctx.stroke();
+          break;
+        }
+        case "blade": {
+          ctx.fillStyle = accentGrad;
+          ctx.beginPath();
+          ctx.roundRect(165, 215, 270, 165, 14);
+          ctx.fill();
+          ctx.fillStyle = "#09090b";
+          for (let x = 180; x <= 410; x += 15) {
+            ctx.fillRect(x, 215, 7, 46);
+          }
+          ctx.fillStyle = "#18181b";
+          ctx.beginPath();
+          ctx.arc(235, 325, 13, 0, Math.PI * 2);
+          ctx.arc(365, 325, 13, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case "shaver": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(225, 210, 150, 235, 28);
+          ctx.fill();
+          for (const cx of [258, 300, 342]) {
+            ctx.fillStyle = "#27272a";
+            ctx.beginPath();
+            ctx.arc(cx, 172, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#e4e4e7";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+          break;
+        }
+        case "shears": {
+          ctx.strokeStyle = accentGrad;
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.moveTo(215, 155);
+          ctx.lineTo(385, 345);
+          ctx.moveTo(385, 155);
+          ctx.lineTo(215, 345);
+          ctx.stroke();
+          ctx.fillStyle = "#d4d4d8";
+          ctx.beginPath();
+          ctx.arc(300, 250, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#a1a1aa";
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.arc(212, 382, 34, 0, Math.PI * 2);
+          ctx.arc(388, 382, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          break;
+        }
+        case "car": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.moveTo(140, 365);
+          ctx.lineTo(165, 305);
+          ctx.lineTo(235, 295);
+          ctx.lineTo(282, 235);
+          ctx.lineTo(395, 235);
+          ctx.lineTo(445, 298);
+          ctx.lineTo(468, 325);
+          ctx.lineTo(468, 368);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#18181b";
+          ctx.beginPath();
+          ctx.roundRect(285, 248, 98, 44, 8);
+          ctx.fill();
+          for (const wx of [212, 398]) {
+            ctx.fillStyle = "#09090b";
+            ctx.beginPath();
+            ctx.arc(wx, 372, 44, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#a1a1aa";
+            ctx.beginPath();
+            ctx.arc(wx, 372, 20, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          break;
+        }
+        case "bike": {
+          for (const wx of [185, 415]) {
+            ctx.strokeStyle = "#d4d4d8";
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(wx, 375, 58, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = accentGrad;
+          ctx.lineWidth = 12;
+          ctx.beginPath();
+          ctx.moveTo(185, 375);
+          ctx.lineTo(275, 285);
+          ctx.lineTo(375, 285);
+          ctx.lineTo(415, 375);
+          ctx.moveTo(275, 285);
+          ctx.lineTo(355, 215);
+          ctx.stroke();
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(265, 232, 95, 36, 16);
+          ctx.fill();
+          break;
+        }
+        case "kettle": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.moveTo(210, 435);
+          ctx.lineTo(232, 235);
+          ctx.lineTo(355, 235);
+          ctx.lineTo(382, 435);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#d4d4d8";
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(365, 325, 58, -Math.PI * 0.4, Math.PI * 0.4);
+          ctx.stroke();
+          ctx.fillStyle = "#27272a";
+          ctx.beginPath();
+          ctx.roundRect(268, 204, 56, 30, 10);
+          ctx.fill();
+          break;
+        }
+        case "blender": {
+          ctx.fillStyle = "#18181b";
+          ctx.beginPath();
+          ctx.roundRect(225, 375, 150, 75, 16);
+          ctx.fill();
+          ctx.fillStyle = "rgba(228, 228, 231, 0.25)";
+          ctx.strokeStyle = "#d4d4d8";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(238, 375);
+          ctx.lineTo(215, 175);
+          ctx.lineTo(385, 175);
+          ctx.lineTo(362, 375);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          break;
+        }
+        case "lamp": {
+          ctx.fillStyle = "#18181b";
+          ctx.beginPath();
+          ctx.roundRect(225, 425, 150, 26, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#a1a1aa";
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(300, 425);
+          ctx.lineTo(300, 255);
+          ctx.stroke();
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.moveTo(205, 255);
+          ctx.lineTo(395, 255);
+          ctx.lineTo(355, 165);
+          ctx.lineTo(245, 165);
+          ctx.closePath();
+          ctx.fill();
+          break;
+        }
+        case "clock": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.arc(300, 295, 132, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#09090b";
+          ctx.beginPath();
+          ctx.arc(300, 295, 112, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(300, 295);
+          ctx.lineTo(300, 222);
+          ctx.moveTo(300, 295);
+          ctx.lineTo(358, 295);
+          ctx.stroke();
+          break;
+        }
+        case "earbuds": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(195, 205, 210, 195, 42);
+          ctx.fill();
+          ctx.strokeStyle = "#52525b";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(198, 295);
+          ctx.lineTo(402, 295);
+          ctx.stroke();
+          ctx.fillStyle = "#e4e4e7";
+          ctx.beginPath();
+          ctx.roundRect(276, 282, 48, 22, 6);
+          ctx.fill();
+          break;
+        }
+        case "headphones": {
+          ctx.strokeStyle = bodyGrad;
+          ctx.lineWidth = 18;
+          ctx.beginPath();
+          ctx.arc(300, 285, 115, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = "#27272a";
+          ctx.beginPath();
+          ctx.roundRect(162, 258, 44, 128, 18);
+          ctx.roundRect(394, 258, 44, 128, 18);
+          ctx.fill();
+          break;
+        }
+        case "speaker": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(215, 165, 170, 275, 28);
+          ctx.fill();
+          ctx.fillStyle = "#18181b";
+          ctx.beginPath();
+          ctx.arc(300, 325, 62, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#d4d4d8";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          break;
+        }
+        case "watch": {
+          ctx.fillStyle = "#27272a";
+          ctx.beginPath();
+          ctx.roundRect(256, 120, 88, 355, 20);
+          ctx.fill();
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(228, 215, 144, 165, 32);
+          ctx.fill();
+          ctx.fillStyle = "#09090b";
+          ctx.beginPath();
+          ctx.roundRect(242, 229, 116, 137, 24);
+          ctx.fill();
+          break;
+        }
+        case "keyboard": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(145, 235, 310, 135, 18);
+          ctx.fill();
+          ctx.fillStyle = "#18181b";
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 8; c++) {
+              ctx.fillRect(168 + c * 34, 255 + r * 34, 24, 22);
+            }
+          }
+          break;
+        }
+        case "mouse": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.ellipse(300, 305, 76, 122, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#27272a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(300, 185);
+          ctx.lineTo(300, 275);
+          ctx.stroke();
+          break;
+        }
+        case "slab":
+        case "adapter":
+        case "wallet": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(205, 185, 190, 235, 24);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(222, 202, 156, 201);
+          break;
+        }
+        case "flashlight": {
+          ctx.save();
+          ctx.translate(300, 300);
+          ctx.rotate(-0.65);
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(-140, -28, 220, 56, 12);
+          ctx.fill();
+          ctx.fillStyle = accentGrad;
+          ctx.beginPath();
+          ctx.roundRect(75, -42, 68, 84, 10);
+          ctx.fill();
+          ctx.restore();
+          break;
+        }
+        case "bulb": {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+          ctx.strokeStyle = "#e4e4e7";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(300, 250, 86, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(262, 326, 76, 78, 12);
+          ctx.fill();
+          break;
+        }
+        case "shoe": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.moveTo(155, 365);
+          ctx.lineTo(185, 285);
+          ctx.lineTo(275, 325);
+          ctx.lineTo(365, 295);
+          ctx.lineTo(448, 345);
+          ctx.lineTo(448, 385);
+          ctx.lineTo(155, 385);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#27272a";
+          ctx.fillRect(155, 375, 293, 18);
+          break;
+        }
+        case "glasses": {
+          ctx.strokeStyle = accentGrad;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.roundRect(175, 255, 105, 76, 16);
+          ctx.roundRect(320, 255, 105, 76, 16);
+          ctx.moveTo(280, 282);
+          ctx.lineTo(320, 282);
+          ctx.stroke();
+          break;
+        }
+        case "backpack":
+        case "sling":
+        case "duffel": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(195, 195, 210, 245, 36);
+          ctx.fill();
+          ctx.fillStyle = "#27272a";
+          ctx.beginPath();
+          ctx.roundRect(228, 285, 144, 118, 20);
+          ctx.fill();
+          ctx.strokeStyle = "#d4d4d8";
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(300, 195, 48, Math.PI, 0);
+          ctx.stroke();
+          break;
+        }
+        case "drill": {
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(175, 215, 225, 86, 18);
+          ctx.fill();
+          ctx.fillStyle = accentGrad;
+          ctx.fillRect(135, 232, 42, 52);
+          ctx.fillStyle = "#27272a";
+          ctx.beginPath();
+          ctx.roundRect(315, 295, 62, 138, 16);
+          ctx.fill();
+          break;
+        }
+        default: {
+          // Precision studio hardware / enclosure silhouette
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(195, 185, 210, 235, 26);
+          ctx.fill();
+          ctx.fillStyle = "#18181b";
+          ctx.beginPath();
+          ctx.roundRect(225, 215, 150, 95, 14);
+          ctx.fill();
+          ctx.fillStyle = "#e4e4e7";
+          ctx.beginPath();
+          ctx.arc(265, 362, 14, 0, Math.PI * 2);
+          ctx.arc(335, 362, 14, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+      }
+
+      ctx.restore();
+
+      const dataUrl = canvas.toDataURL("image/png");
+      studioImageCache.set(item.id, dataUrl);
+      return dataUrl;
+    }
+
+    function getItemImageSrc(item) {
+      return customPhotos[item.id] || renderStudioProductCanvas(item);
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const isActive = cat === activeCategory;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat;
+        btn.className = isActive
+          ? "px-3.5 py-1.5 rounded-full bg-white text-[#09090b] text-xs font-semibold shrink-0 cursor-pointer"
+          : "px-3.5 py-1.5 rounded-full bg-[#111114] border border-[#27272a] text-zinc-300 hover:border-zinc-500 text-xs font-medium shrink-0 transition cursor-pointer";
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderCategories();
+          renderCatalog();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const emptyState = document.getElementById("emptyState");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = CATALOG.filter((item) => {
+        const matchesCat = activeCategory === "All" || item.category === activeCategory;
+        const matchesSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "rounded-xl border border-[#27272a] bg-[#111114] overflow-hidden flex flex-col justify-between";
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "aspect-square w-full bg-[#09090b] border-b border-[#27272a] overflow-hidden";
+
+        const img = document.createElement("img");
+        img.src = getItemImageSrc(item);
+        img.alt = item.name;
+        img.className = "w-full h-full object-cover";
+        img.onerror = () => {
+          img.src = renderStudioProductCanvas(item);
+        };
+        mediaWrap.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "p-4 flex-1 flex flex-col justify-between gap-4";
+
+        const topInfo = document.createElement("div");
+        const catTag = document.createElement("div");
+        catTag.className = "text-[11px] text-zinc-400 mb-1";
+        catTag.textContent = item.category;
+
+        const title = document.createElement("h2");
+        title.className = "text-sm font-semibold text-white";
+        title.textContent = item.name;
+
+        topInfo.appendChild(catTag);
+        topInfo.appendChild(title);
+
+        const bottomRow = document.createElement("div");
+        bottomRow.className = "flex items-center justify-between gap-2 pt-2 border-t border-[#27272a]/70";
+
+        const priceEl = document.createElement("span");
+        priceEl.className = "text-sm font-bold text-white";
+        priceEl.textContent = formatRs(item.price);
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.textContent = "Add to Bag";
+        addBtn.className = "px-3 py-1.5 rounded-md bg-white text-[#09090b] hover:bg-zinc-200 text-xs font-semibold transition cursor-pointer";
+        addBtn.addEventListener("click", () => addToBag(item.id));
+
+        bottomRow.appendChild(priceEl);
+        bottomRow.appendChild(addBtn);
+
+        body.appendChild(topInfo);
+        body.appendChild(bottomRow);
+
+        card.aLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "rounded-xl border border-[#27272a] bg-[#111114] overflow-hidden flex flex-col justify-between";
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "aspect-square w-full bg-[#09090b] border-b border-[#27272a] overflow-hidden";
+
+        const img = document.createElement("img");
+        img.src = getItemImageSrc(item);
+        img.alt = item.name;
+        img.className = "w-full h-full object-cover";
+        img.onerror = () => {
+          img.src = renderStudioProductCanvas(item);
+        };
+        mediaWrap.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "p-4 flex-1 flex flex-col justify-between gap-4";
+
+        const topInfo = document.createElement("div");
+        const catTag = document.createElement("div");
+        catTag.className = "text-[11px] text-zinc-400 mb-1";
+        catTag.textContent = item.category;
+
+        const title = document.createElement("h2");
+        title.className = "text-sm font-semibold text-white";
+        title.textContent = item.name;
+
+        topInfo.appendChild(catTag);
+        topInfo.appendChild(title);
+
+        const bottomRow = document.createElement("div");
+        bottomRow.className = "flex items-center justify-between gap-2 pt-2 border-t border-[#27272a]/70";
+
+        const priceEl = document.createElement("span");
+        priceEl.className = "text-sm font-bold text-white";
+        priceEl.textContent = formatRs(item.price);
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.textContent = "Add to Bag";
+        addBtn.className = "px-3 py-1.5 rounded-md bg-white text-[#09090b] hover:bg-zinc-200 text-xs font-semibold transition cursor-pointer";
+        addBtn.addEventListener("click", () => addToBag(item.id));
+
+        bottomRow.appendChild(priceEl);
+        bottomRow.appendChild(addBtn);
+
+        body.appendChild(topInfo);
+        body.appendChild(bottomRow);
+
+        card.appendChild(mediaWrap);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    function addToBag(itemId) {
+      const existing = bag.find((entry) => entry.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        bag.push({ id: itemId, qty: 1 });
+      }
+      saveJson(STORAGE_BAG_KEY, bag);
+      updateBagUI();
+    }
+
+    function changeQty(itemId, delta) {
+      const idx = bag.findIndex((entry) => entry.id === itemId);
+      if (idx === -1) return;
+      bag[idx].qty += delta;
+      if (bag[idx].qty <= 0) {
+        bag.splice(idx, 1);
+      }
+      saveJson(STORAGE_BAG_KEY, bag);
+      updateBagUI();
+    }
+
+    function updateBagUI() {
+      const totalQty = bag.reduce((sum, entry) => sum + entry.qty, 0);
+      document.getElementById("bagBadge").textContent = String(totalQty);
+
+      const container = document.getElementById("bagItemsContainer");
+      container.innerHTML = "";
+
+      let subtotal = 0;
+
+      if (bag.length === 0) {
+        container.innerHTML = '<div class="text-xs text-zinc-400 py-10 text-center">Your bag is currently empty.</div>';
+      } else {
+        bag.forEach((entry) => {
+          const item = CATALOG.find((p) => p.id === entry.id);
+          if (!item) return;
+          const lineTotal = item.price * entry.qty;
+          subtotal += lineTotal;
+
+          const row = document.createElement("div");
+          row.className = "rounded-lg border border-[#27272a] bg-[#111114] p-3 flex items-center justify-between gap-3";
+
+          const left = document.createElement("div");
+          left.className = "min-w-0";
+          const nameEl = document.createElement("div");
+          nameEl.className = "text-xs font-semibold text-white truncate";
+          nameEl.textContent = item.name;
+          const subEl = document.createElement("div");
+          subEl.className = "text-[11px] text-zinc-400";
+          subEl.textContent = `${formatRs(item.price)} each • ${formatRs(lineTotal)}`;
+          left.appendChild(nameEl);
+          left.appendChild(subEl);
+
+          const controls = document.createElement("div");
+          controls.className = "flex items-center gap-1.5 shrink-0";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.textContent = "-";
+          minusBtn.className = "w-6 h-6 rounded border border-[#27272a] bg-[#09090b] text-xs font-bold cursor-pointer";
+          minusBtn.addEventListener("click", () => changeQty(item.id, -1));
+
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "px-1.5 text-xs font-semibold";
+          qtySpan.textContent = String(entry.qty);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.textContent = "+";
+          plusBtn.className = "w-6 h-6 rounded border border-[#27272a] bg-[#09090b] text-xs font-bold cursor-pointer";
+          plusBtn.addEventListener("click", () => changeQty(item.id, 1));
+
+          controls.appendChild(minusBtn);
+          controls.appendChild(qtySpan);
+          controls.appendChild(plusBtn);
+
+          row.appendChild(left);
+          row.appendChild(controls);
+          container.appendChild(row);
+        });
+      }
+
+      const delivery = subtotal === 0 ? 0 : (subtotal >= 2000 ? 0 : 200);
+      const total = subtotal + delivery;
+
+      document.getElementById("bagSubtotal").textContent = formatRs(subtotal);
+      document.getElementById("bagDelivery").textContent = subtotal === 0 ? "Rs. 0" : (delivery === 0 ? "FREE" : formatRs(delivery));
+      document.getElementById("bagTotal").textContent = formatRs(total);
+    }
+
+    function openBag() {
+      document.getElementById("bagBackdrop").classList.remove("hidden");
+      document.getElementById("bagDrawer").classList.remove("hidden");
+      document.getElementById("bagDrawer").classList.add("flex");
+    }
+
+    function closeBag() {
+      document.getElementById("bagBackdrop").classList.add("hidden");
+      document.getElementById("bagDrawer").classList.add("hidden");
+      document.getElementById("bagDrawer").classList.remove("flex");
+    }
+
+    function openPhotoModal() {
+      const select = document.getElementById("photoItemSelect");
+      select.innerHTML = "";
+      CATALOG.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = `${item.name} (${item.category})`;
+        select.appendChild(opt);
+      });
+      syncPhotoModalInputs();
+      document.getElementById("photoUrlInput").value = "";
+      document.getElementById("photoFileInput").value = "";
+      document.getElementById("photoModalBackdrop").classList.remove("hidden");
+      document.getElementById("photoModalBackdrop").classList.add("flex");
+    }
+
+    function syncPhotoModalInputs() {
+      const id = document.getElementById("photoItemSelect").value;
+      const existing = customPhotos[id] || "";
+      document.getElementById("photoUrlInput").value = existing.startsWith("http") ? existing : "";
+    }
+
+    function closePhotoModal() {
+      document.getElementById("photoModalBackdrop").classList.add("hidden");
+      document.getElementById("photoModalBackdrop").classList.remove("flex");
+    }
+
+    function savePhotoFromModal() {
+      const id = document.getElementById("photoItemSelect").value;
+      const fileInput = document.getElementById("photoFileInput");
+      const urlInput = document.getElementById("photoUrlInput").value.trim();
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          customPhotos[id] = String(reader.result);
+          saveJson(STORAGE_PHOTOS_KEY, customPhotos);
+          renderCatalog();
+          closePhotoModal();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+        return;
+      }
+
+      if (urlInput) {
+        customPhotos[id] = urlInput;
+        saveJson(STORAGE_PHOTOS_KEY, customPhotos);
+        renderCatalog();
+        closePhotoModal();
+      }
+    }
+
+    function resetPhotoFromModal() {
+      const id = document.getElementById("photoItemSelect").value;
+      delete customPhotos[id];
+      saveJson(STORAGE_PHOTOS_KEY, customPhotos);
+      document.getElementById("photoUrlInput").value = "";
+      document.getElementById("photoFileInput").value = "";
+      renderCatalog();
+    }
+
+    function submitWhatsAppOrder() {
+      if (bag.length === 0) return;
+
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const address = document.getElementById("customerAddress").value.trim();
+
+      let subtotal = 0;
+      const lines = ["*Arzoo Wafa Industry — Order*", ""];
+
+      bag.forEach((entry) => {
+        const item = CATALOG.find((p) => p.id === entry.id);
+        if (!item) return;
+        const lineTotal = item.price * entry.qty;
+        subtotal += lineTotal;
+        lines.push(`• ${item.name} x${entry.qty} = ${formatRs(lineTotal)}`);
+      });
+
+      const delivery = subtotal >= 2000 ? 0 : 200;
+      const total = subtotal + delivery;
+
+      lines.push("");
+      lines.push(`Subtotal: ${formatRs(subtotal)}`);
+      lines.push(`Delivery: ${delivery === 0 ? "FREE" : formatRs(delivery)}`);
+      lines.push(`*Total Payable (COD): ${formatRs(total)}*`);
+
+      if (name || phone || address) {
+        lines.push("");
+        if (name) lines.push(`Name: ${name}`);
+        if (phone) lines.push(`Phone: ${phone}`);
+        if (address) lines.push(`Address: ${address}`);
+      }
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("
+"))}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    // Bind events
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      activeCategory = "All";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      renderCategories();
+      renderCatalog();
+    });
+
+    document.getElementById("openBagBtn").addEventListener("click", openBag);
+    document.getElementById("closeBagBtn").addEventListener("click", closeBag);
+    document.getElementById("bagBackdrop").addEventListener("click", closeBag);
+    document.getElementById("whatsappOrderBtn").addEventListener("click", submitWhatsAppOrder);
+
+    document.getElementById("openPhotoManagerBtn").addEventListener("click", openPhotoModal);
+    document.getElementById("closePhotoModalBtn").addEventListener("click", closePhotoModal);
+    document.getElementById("photoItemSelect").addEventListener("change", syncPhotoModalInputs);
+    document.getElementById("saveItemPhotoBtn").addEventListener("click", savePhotoFromModal);
+    document.getElementById("resetItemPhotoBtn").addEventListener("click", resetPhotoFromModal);
+
+    // Initial render
+    renderCategories();
+    renderCatalog();
+    updateBagUI();
+  </script>
+</body>
+</html>
+
